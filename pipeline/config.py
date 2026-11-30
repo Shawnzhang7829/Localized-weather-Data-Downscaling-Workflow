@@ -34,7 +34,11 @@ PV_DIR = OUTPUT_DIR / "pv"
 EPPY_IDD = r"C:\EnergyPlusV24-2-0\Energy+.idd"
 EPLUS_EXE = r"C:\EnergyPlusV24-2-0\energyplus.exe"
 EPLUS_ROOT = r"C:\EnergyPlusV24-2-0"
-UTC_MODEL_DIR = BASE / "Module" / "UCM" / "UTC_ModelCode-main" / "UTC_Model"
+# This repository bundles the UT&C package at <repo>/UTC_Model; the full SG_UBEM
+# project tree keeps it under Module/UCM/UTC_ModelCode-main/UTC_Model.
+_UTC_BUNDLED = BASE / "UTC_Model"
+UTC_MODEL_DIR = (_UTC_BUNDLED if _UTC_BUNDLED.exists()
+                 else BASE / "Module" / "UCM" / "UTC_ModelCode-main" / "UTC_Model")
 MATLAB_BRIDGE_DIR = BASE / "matlab_bridge"
 
 # CRS
