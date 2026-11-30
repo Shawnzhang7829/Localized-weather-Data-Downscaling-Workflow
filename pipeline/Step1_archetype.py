@@ -691,14 +691,21 @@ def hourly_index(year: int = cfg.DEFAULT_YEAR) -> pd.DatetimeIndex:
 def run(target_subzones: Optional[list[str]] = None, year: int = cfg.DEFAULT_YEAR,
         skip_plots: bool = False,
         scenario: Optional[str] = None,
-        use_eplus: bool = False) -> None:
+        use_eplus: bool = False,
+        cop_correction: bool = False) -> None:
     """端到端跑 Step 1。
 
-    AH 公式（默认 V1 mode, use_eplus=False）:
+    默认配置（cop_correction=False, use_eplus=False）= 已发布降尺度 EPW 所用的人为热:
+        AH(t) = Σ_a w_a^GFA · Q_int,a(t) + Q_base
+        Q_int,a = 人员显热 + 设备 + 照明（各乘 archetype schedule）
+        Q_base  = 5 W/m² 楼面（24/7 基线）
+        全部计入 canyon；与气候情景无关，7 个情景共用同一条时序。
+
+    可选扩展（未用于已发布文件）:
+      cop_correction=True：读 outputs/schedules/archetype_cooling_params.csv，
         AH_canyon/roof(t) = Σ_a w_a^GFA · {[Q_int,a(t)·(1+C(t)·u_a/COP_a)
                                             + Q_base] · f_c/r,a}
-
-    use_eplus=True 时：用 E+ 算出的完整冷负荷代替 Q_int,a；公式变为
+      use_eplus=True：用 E+ 算出的完整冷负荷代替 Q_int,a，
         AH = Q_cooling_load(E+) × u_a × (1+1/COP) + Q_base
 
     scenario:
@@ -756,14 +763,18 @@ def run(target_subzones: Optional[list[str]] = None, year: int = cfg.DEFAULT_YEA
     pd.DataFrame(power_rows).to_csv(cfg.SCHEDULES_DIR / "archetype_power_densities.csv", index=False)
 
     # 1b) 加载 cooling params (COP + AC_usage + canyon/roof split per archetype)
+    #     只在显式要求时启用；默认不读，保证默认输出 = 已发布 EPW 所用的人为热
     cooling_csv = cfg.SCHEDULES_DIR / "archetype_cooling_params.csv"
-    if cooling_csv.exists():
+    if (cop_correction or use_eplus) and cooling_csv.exists():
         cooling_params = pd.read_csv(cooling_csv)
         print(f"\n[step1] loaded cooling_params.csv  "
               f"({len(cooling_params)} archetypes, COP correction ENABLED)")
+    elif cop_correction:
+        raise FileNotFoundError(
+            f"cop_correction=True requires {cooling_csv}")
     else:
         cooling_params = None
-        print(f"\n[step1] cooling_params.csv not found — COP correction DISABLED")
+        print(f"\n[step1] COP correction DISABLED (published configuration)")
 
     # 2) 加载建筑 geojson + subzone shp
     print(f"\n[step1] 读取 buildings geojson（{cfg.BUILDINGS_GEOJSON.stat().st_size / 1024 / 1024:.0f} MB）…")

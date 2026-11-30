@@ -11,7 +11,7 @@ building stock of each subzone instead of UT&C's constant value.
 
 | Step | File | Role |
 |------|------|------|
-| 1 | `pipeline/Step1_archetype.py` | **Anthropogenic heat.** Parses the EnergyPlus archetype IDFs, expands their schedules to hourly series, finds the archetype mix of each subzone by gross floor area (GFA), and writes a GFA-weighted hourly AH series (W/m² floor) split into canyon and roof parts. |
+| 1 | `pipeline/Step1_archetype.py` | **Anthropogenic heat.** Parses the EnergyPlus archetype IDFs, expands their schedules to hourly series, finds the archetype mix of each subzone by gross floor area (GFA), and writes a GFA-weighted hourly AH series (W/m² floor). |
 | 2 | `pipeline/Step2_ucm_input.py` | **Pre-processing.** Clips and aligns the 1 m rasters (land cover, DSM, DEM, canopy DSM, wall height, wall aspect) and the 10 m LAI raster to the subzone, derives building / tree / roof-greening masks, merges canopy pixels into the land-cover layer, and computes the site parameters UT&C needs (cover fractions, building and tree height, LAI, canyon geometry) into `site_params.json`. |
 | 3 | `pipeline/Step3_utc_downscale.py` | **Downscaling.** Converts the forcing EPW to a UT&C forcing `.mat` that carries the AH vector, generates the subzone-specific MATLAB site and forcing files, runs UT&C through the MATLAB Engine, and writes the canyon air temperature, humidity and wind back into a downscaled EPW. |
 | 4 | `pipeline/Step4_validate.py` | **Validation.** Compares the annual-mean diurnal cycle of air temperature, relative humidity and wind speed at the NUS weather stations with (a) the forcing EPW and (b) the UT&C output, using diurnal amplitude, detrended RMSE and 24 h variability. |
@@ -25,22 +25,23 @@ short-wave band split, precipitation mode).
 UT&C's reference forcing file sets `Qf_canyon = 10` W/m² for every hour. Here
 it is replaced by an hourly series built in Step 1 and injected in Step 3.
 
-**Step 1: per-archetype heat, weighted by GFA**
+**Step 1: per-archetype heat, weighted by GFA (configuration of the published files)**
 
 ```
-AH_total(t)  = sum over archetypes a of  w_a(GFA) x Q_a(t)
-AH_canyon(t) = sum over a of             w_a(GFA) x Q_a(t) x f_canyon,a   (+ baseline)
-AH_roof(t)   = sum over a of             w_a(GFA) x Q_a(t) x f_roof,a
+AH_floor(t) = sum over archetypes a of  w_a x Q_a(t)  +  5 W/m2
 ```
 
-`Q_a(t)` has two modes:
+- `w_a`: share of the subzone's gross floor area that belongs to archetype `a`;
+- `Q_a(t)`: internal gains of the archetype per floor area, i.e. occupant
+  sensible heat + equipment + lighting, each following the schedule in the
+  archetype IDF;
+- `5 W/m2`: constant baseline for round-the-clock loads that the archetype
+  schedules do not cover.
 
-- default: internal gains (occupant sensible heat + equipment + lighting, each
-  following the archetype schedule), multiplied by `(1 + AC_on / COP)` when
-  `outputs/schedules/archetype_cooling_params.csv` supplies COP and AC-usage
-  fraction for the archetype;
-- `use_eplus=True`: the EnergyPlus hourly cooling load of the archetype times
-  `AC_usage x (1 + 1/COP)`, i.e. the heat rejected at the condenser.
+The schedules are laid out on the 2020 calendar and Step 3 uses the first
+8760 hours. The series does not depend on the climate scenario: the historical
+case and the six future cases of a subzone share the same series. These are the
+defaults of `Step1_archetype.run()`.
 
 **Step 3: conversion to ground area and injection**
 
@@ -54,6 +55,26 @@ generated `UEHMForcingData_SG_<subzone>.m` reads it each time step:
 ```matlab
 Qf_canyon = AH_canyon_ts(itt,1);   % W/m^2 ground
 ```
+
+**Optional modes (not used for the published files)**
+
+- `run(cop_correction=True)` multiplies the internal gains by
+  `(1 + AC_on / COP)` and splits the result into canyon and roof parts, using
+  the per-archetype COP, AC-usage fraction and split in
+  `outputs/schedules/archetype_cooling_params.csv`.
+- `run(use_eplus=True)` replaces the internal gains by the EnergyPlus hourly
+  cooling load of the archetype times `AC_usage x (1 + 1/COP)`.
+
+Step 3 always injects the total series into `Qf_canyon`; UT&C does not apply a
+roof term.
+
+**Check against the published NUS forcing.** Running Step 1 with its defaults
+for the NUS subzone gives `examples/nus_example_inputs/NUS_AH_W_m2_floor.csv`;
+its first 8760 values equal the `AH_canyon_floor_basis` vector stored in the
+example forcing file (mean 12.57 W/m2 floor). With the example
+`site_params.json` the ground-area series averages 18.96 W/m2, the value in the
+historical NUS forcing; the six future-scenario NUS forcings carry a factor
+0.12 % lower (18.94 W/m2).
 
 ## Repository layout
 
@@ -71,7 +92,7 @@ UTC_Model/                      UT&C MATLAB source (Meili et al. 2020) plus the 
     Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.m            example driver
 examples/nus_example_inputs/
     site_params.json                    Step 2 output for the NUS subzone
-    NUS_mid_ssp126_AH_W_m2_floor.csv    Step 1 output for the NUS subzone
+    NUS_AH_W_m2_floor.csv               Step 1 output for the NUS subzone (default settings)
 ```
 
 ## Inputs that are not in this repository
