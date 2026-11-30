@@ -1,0 +1,57 @@
+{
+  "subzone_area_m2": 1753451,
+  "shares": {
+    "building": 0.24095284099755282,
+    "canyon": 0.7590471590024472,
+    "paved": 0.19129647763182434,
+    "grass": 0.5677506813706229,
+    "bare": 0.0,
+    "water": 0.0,
+    "evergreen": 0.0,
+    "deciduous": 0.0,
+    "tree_in_canyon": 0.40138504012943615,
+    "lc_unknown_other": 0.0
+  },
+  "roof_greening_share_of_roof": 0.0,
+  "building_height": {
+    "mean": 18.786211013793945,
+    "median": 14.982553482055664,
+    "std": 12.338738441467285,
+    "p99_clip_for_tree": 63.99652099609375,
+    "max": 66.74844360351562
+  },
+  "tree_height": {
+    "mean_raw": 12.890801429748535,
+    "mean_post_clip": 12.890801429748535,
+    "mean_raster_in_canyon": 12.890801429748535,
+    "shortened_for_canyon": false,
+    "shorten_gap_to_bh_m": null,
+    "tree_below_building_frac": 0.01,
+    "tree_below_building_min_m": 0.3,
+    "tree_taller_ratio_threshold": 1.2,
+    "clip_triggered": false
+  },
+  "LAI": {
+    "canyon": 1.2796013355255127,
+    "canyon_legacy": 1.0642818212509155,
+    "tree_canopy": 1.4802888631820679,
+    "roof": 0.39169231057167053
+  },
+  "H_over_W_proxy": 0.31744119998316994,
+  "morphology_taihan": {
+    "valid": true,
+    "n_wall_pixels": 44725,
+    "A_grid_m2": 1753451.0,
+    "lambda_wall": 1.0533199996382725,
+    "dominant_orient_deg": 33.75,
+    "H_over_W": 0.6938435821448589,
+    "W_canyon_m": 27.07557077305618,
+    "W_roof_m": 8.594901676428197,
+    "r_tree_m": 3.5793985038930582,
+    "r_tree_raw_m": 3.5793985038930582,
+    "r_tree_shrunk_for_clearance": false,
+    "h_tree_to_crown_center_m": 9.311402925855477,
+    "d_tree_m": 6.768892693264045,
+    "source": "Taihan et al. 2026 Build.Env. (Eqs. 1–8); cos correction with clip≥0.1; crown-bottom clearance enforced (>=0.5 m)"
+  }
+}
