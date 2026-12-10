@@ -3,7 +3,7 @@
 Downscales regional climate-projection weather files (EPW, per Singapore URA
 subzone) to **street-canyon scale** with the urban ecohydrological model UT&C,
 using a **time-varying anthropogenic heat (AH) schedule** derived from the
-building stock of each subzone instead of UT&C's constant value.
+building stock of each subzone instead of constant value.
 
 > Status: private repository, pre-submission. Licence not yet assigned.
 
