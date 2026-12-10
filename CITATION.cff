@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "Localized Weather Data Downscaling Workflow"
+abstract: >-
+  Python and MATLAB workflow that downscales regional climate-projection
+  weather files (EPW, one per Singapore planning subzone) to street-canyon
+  scale with the urban canopy model UT&C, using an hourly anthropogenic heat
+  series derived from the building archetypes of each subzone.
+authors:
+  - family-names: Zhang
+    given-names: Shuyang
+    affiliation: "College of Design and Engineering, National University of Singapore"
+  - family-names: Ang
+    given-names: Yu Qian
+    affiliation: "College of Design and Engineering, National University of Singapore"
+# To list the other authors of the manuscript, remove the "#" of the lines below.
+#  - family-names: Chen
+#    given-names: Taihan
+#    affiliation: "College of Design and Engineering, National University of Singapore"
+#  - family-names: Lyu
+#    given-names: Pengdi
+#    affiliation: "College of Design and Engineering, National University of Singapore"
+version: "1.0.0"
+# Set this to the day the GitHub release is published.
+date-released: "2026-12-10"
+license: MIT
+repository-code: "https://github.com/Shawnzhang7829/Localized-weather-Data-Downscaling-Workflow"
+keywords:
+  - urban building energy modeling
+  - weather data
+  - downscaling
+  - urban canopy model
+  - anthropogenic heat
+  - EnergyPlus weather file
+  - Singapore

@@ -72,55 +72,53 @@ roof term.
 pipeline/
     config.py  epw_io.py
     Step1_archetype.py  Step2_ucm_input.py  Step3_utc_downscale.py  Step4_validate.py
-UTC_Model/                      UT&C MATLAB source (Meili et al. 2020) plus the NUS example
+UTC_Model/                      NUS example files; the UT&C source is added here by the user
+    README.md                   what belongs in this folder
     +data_functions/
-        Data_UEHM_site_SG_NATIONAL_UNIVERSITY_OF_S_PORE.m       site file written by Step 3
-        UEHMForcingData_SG_NATIONAL_UNIVERSITY_OF_S_PORE.m      forcing file with AH injection
+        UEHMForcingData_SG_NATIONAL_UNIVERSITY_OF_S_PORE.m      forcing function with AH injection
         ViewFactor_SG_NATIONAL_UNIVERSITY_OF_S_PORE.mat         view-factor cache
         forcing_SG_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.mat   example forcing
-    ComputationSG.m             main loop used for Singapore runs
     Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.m            example driver
 examples/nus_example_inputs/
     site_params.json                    Step 2 output for the NUS subzone
     NUS_AH_W_m2_floor.csv               Step 1 output for the NUS subzone (default settings)
 ```
 
-## UT&C model source
+## Third-party code: UT&C
 
-The folder `UTC_Model/` contains the MATLAB source code of the urban
-ecohydrological model Urban Tethys-Chloris (UT&C), developed by Naika Meili,
-Simone Fatichi and co-authors. It was not written by the authors of this
-workflow.
+This workflow runs the urban ecohydrological model Urban Tethys-Chloris (UT&C),
+developed by Naika Meili, Simone Fatichi and co-authors. **UT&C is not part of
+this repository.** Obtain it from its authors before running Step 3:
 
-- **Source:** https://github.com/NaikaMeili/UTC_ModelCode, commit
-  [`b7c4c06`](https://github.com/NaikaMeili/UTC_ModelCode/commit/b7c4c0617133681b678ec066cbcd881a8fb97aae)
-  of 28 June 2024 (the UT&C code before the building energy model was added).
-  93 files in `UTC_Model/` are unmodified copies from that repository. Its
-  Zurich example data (`.mat` files) and `EssentialOutputVariables.docx` are
-  not included here.
-- **Model description:** Meili, N., et al. (2020). An urban ecohydrological
-  model to quantify the effect of vegetation on urban climate and hydrology
-  (UT&C v1.0). *Geoscientific Model Development*, 13, 335-362.
-  https://doi.org/10.5194/gmd-13-335-2020. The archived release UT&C v1.0 is
-  at https://doi.org/10.5281/zenodo.3548147.
-- **Outdoor thermal comfort module:** Meili, N., et al. (2021). Vegetation
-  cover and plant-trait effects on outdoor thermal comfort in a tropical city.
-  *Building and Environment*, 195, 107733.
-  https://doi.org/10.1016/j.buildenv.2021.107733
+1. Download https://github.com/NaikaMeili/UTC_ModelCode. The published weather
+   files were produced with commit
+   [`b7c4c06`](https://github.com/NaikaMeili/UTC_ModelCode/commit/b7c4c0617133681b678ec066cbcd881a8fb97aae)
+   of 28 June 2024 (the UT&C code before the building energy model was added).
+2. Copy the contents of its `UTC_Model/` folder into the `UTC_Model/` folder of
+   this repository. No file of this repository is overwritten.
 
-The other files in `UTC_Model/` come from this workflow
-(`pipeline/Step3_utc_downscale.py`):
+Step 3 writes the Singapore files into `UTC_Model/` from the UT&C originals:
 
 | File | Origin |
 |------|--------|
 | `ComputationSG.m` | UT&C's `ComputationZurich.m` from line 30 onward (the main loop), with the site names changed and the `nan*` statistics functions replaced by their `'omitnan'` forms |
-| `+data_functions/Data_UEHM_site_SG*.m` | UT&C's `Data_UEHM_site_ZH.m` with the parameters of the Singapore subzone (geometry, cover fractions, LAI, surface and soil properties) |
-| `+data_functions/UEHMForcingData_SG*.m` | forcing function written for this workflow; it follows the interface of UT&C's `UEHMForcingData_ZH.m` and reads the hourly AH series |
-| `Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.m` | driver script of the NUS example |
-| `+data_functions/ViewFactor_SG_*.mat`, `+data_functions/forcing_SG_*.mat` | view-factor cache and forcing data of the NUS example |
+| `+data_functions/Data_UEHM_site_SG_<subzone>.m` | UT&C's `Data_UEHM_site_ZH.m` with the parameters of the subzone (geometry, cover fractions, LAI, surface and soil properties) |
+| `+data_functions/UEHMForcingData_SG_<subzone>.m` | forcing function written for this workflow; it follows the interface of UT&C's `UEHMForcingData_ZH.m` and reads the hourly AH series |
+| `Run_<subzone>_<scenario>.m` | driver script |
 
-All rights in the UT&C code remain with its authors. If you use this workflow,
-please cite the UT&C papers above.
+`.gitignore` keeps the UT&C source and the files derived from it out of version
+control.
+
+Please cite UT&C when you use this workflow:
+
+- Meili, N., et al. (2020). An urban ecohydrological model to quantify the
+  effect of vegetation on urban climate and hydrology (UT&C v1.0).
+  *Geoscientific Model Development*, 13, 335-362.
+  https://doi.org/10.5194/gmd-13-335-2020. The archived release UT&C v1.0 is
+  at https://doi.org/10.5281/zenodo.3548147.
+- Meili, N., et al. (2021). Vegetation cover and plant-trait effects on outdoor
+  thermal comfort in a tropical city. *Building and Environment*, 195, 107733.
+  https://doi.org/10.1016/j.buildenv.2021.107733
 
 ## Inputs that are not in this repository
 
@@ -135,14 +133,17 @@ The steps read project data from folders next to `pipeline/` (see
 | `Forcing_epw/` | Step 3 | forcing EPW per subzone and scenario |
 | `Valid data/` | Step 4 | station observations |
 
-Published companions: downscaled weather files and the viewer are in the
-public repositories `FutureWeather.sg-data` and `FutureWeather.sg`.
+Published companions: the downscaled weather files are at figshare
+(https://doi.org/10.6084/m9.figshare.35005411); the online viewer is at
+https://shawnzhang7829.github.io/FutureWeather.sg/ (repository
+`FutureWeather.sg`).
 
 ## Requirements
 
 - Python 3.11 with the packages in `requirements.txt`
 - MATLAB with the Optimization Toolbox, and `matlabengine` matching the MATLAB release
 - The EnergyPlus `Energy+.idd` file (Step 1 reads IDFs with eppy)
+- The UT&C source code in `UTC_Model/`, see "Third-party code: UT&C"
 
 ## Usage
 
@@ -165,6 +166,28 @@ Step3_utc_downscale.utc_output_to_epw(
 
 Step4_validate.run()                                  # station comparison
 ```
+
+### NUS example without the project data
+
+The repository carries the forcing data, the forcing function, the view-factor
+cache and the driver of one case (NUS subzone, 2040-2059, SSP1-2.6). With UT&C
+copied into `UTC_Model/`, write the two files that derive from UT&C:
+
+```python
+import json
+from pipeline import config as cfg
+from pipeline import Step3_utc_downscale as s3
+
+sp = json.load(open("examples/nus_example_inputs/site_params.json", encoding="utf-8"))
+s3.generate_computation_sg(cfg.UTC_MODEL_DIR / "ComputationSG.m")
+s3.copy_or_template_site_m(
+    sp,
+    cfg.UTC_MODEL_DIR / "+data_functions" / "Data_UEHM_site_SG_NATIONAL_UNIVERSITY_OF_S_PORE.m",
+    lai_tree_override=s3.urban_tree_lai_for(site_params=sp))
+```
+
+Then run `Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126` in MATLAB with
+`UTC_Model/` as the current folder.
 
 ## Model settings worth knowing
 
@@ -189,7 +212,13 @@ Development*, 13, 335-362. https://doi.org/10.5194/gmd-13-335-2020
 
 ## License
 
-The code written for this workflow (`pipeline/`, `examples/` and the workflow
-files listed under "UT&C model source") is released under the MIT License, see
-[`LICENSE`](LICENSE). The UT&C source code in `UTC_Model/` is third-party code
-and is not covered by that license.
+The code in this repository is released under the MIT License, see
+[`LICENSE`](LICENSE). UT&C is not part of this repository; all rights in the
+UT&C code remain with its authors.
+
+## How to cite
+
+Zhang, S., & Ang, Y. Q. (2026). Localized Weather Data Downscaling Workflow
+(v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+
+The citation metadata are in [`CITATION.cff`](CITATION.cff).
