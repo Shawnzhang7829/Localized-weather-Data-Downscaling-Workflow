@@ -66,14 +66,6 @@ Qf_canyon = AH_canyon_ts(itt,1);   % W/m^2 ground
 Step 3 always injects the total series into `Qf_canyon`; UT&C does not apply a
 roof term.
 
-**Check against the published NUS forcing.** Running Step 1 with its defaults
-for the NUS subzone gives `examples/nus_example_inputs/NUS_AH_W_m2_floor.csv`;
-its first 8760 values equal the `AH_canyon_floor_basis` vector stored in the
-example forcing file (mean 12.57 W/m2 floor). With the example
-`site_params.json` the ground-area series averages 18.96 W/m2, the value in the
-historical NUS forcing; the six future-scenario NUS forcings carry a factor
-0.12 % lower (18.94 W/m2).
-
 ## Repository layout
 
 ```
