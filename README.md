@@ -5,8 +5,6 @@ subzone) to **street-canyon scale** with the urban ecohydrological model UT&C,
 using a **time-varying anthropogenic heat (AH) schedule** derived from the
 building stock of each subzone instead of constant value.
 
-> Status: private repository, pre-submission. Licence not yet assigned.
-
 ## Pipeline: four steps
 
 | Step | File | Role |
@@ -95,6 +93,43 @@ examples/nus_example_inputs/
     NUS_AH_W_m2_floor.csv               Step 1 output for the NUS subzone (default settings)
 ```
 
+## UT&C model source
+
+The folder `UTC_Model/` contains the MATLAB source code of the urban
+ecohydrological model Urban Tethys-Chloris (UT&C), developed by Naika Meili,
+Simone Fatichi and co-authors. It was not written by the authors of this
+workflow.
+
+- **Source:** https://github.com/NaikaMeili/UTC_ModelCode, commit
+  [`b7c4c06`](https://github.com/NaikaMeili/UTC_ModelCode/commit/b7c4c0617133681b678ec066cbcd881a8fb97aae)
+  of 28 June 2024 (the UT&C code before the building energy model was added).
+  93 files in `UTC_Model/` are unmodified copies from that repository. Its
+  Zurich example data (`.mat` files) and `EssentialOutputVariables.docx` are
+  not included here.
+- **Model description:** Meili, N., et al. (2020). An urban ecohydrological
+  model to quantify the effect of vegetation on urban climate and hydrology
+  (UT&C v1.0). *Geoscientific Model Development*, 13, 335-362.
+  https://doi.org/10.5194/gmd-13-335-2020. The archived release UT&C v1.0 is
+  at https://doi.org/10.5281/zenodo.3548147.
+- **Outdoor thermal comfort module:** Meili, N., et al. (2021). Vegetation
+  cover and plant-trait effects on outdoor thermal comfort in a tropical city.
+  *Building and Environment*, 195, 107733.
+  https://doi.org/10.1016/j.buildenv.2021.107733
+
+The other files in `UTC_Model/` come from this workflow
+(`pipeline/Step3_utc_downscale.py`):
+
+| File | Origin |
+|------|--------|
+| `ComputationSG.m` | UT&C's `ComputationZurich.m` from line 30 onward (the main loop), with the site names changed and the `nan*` statistics functions replaced by their `'omitnan'` forms |
+| `+data_functions/Data_UEHM_site_SG*.m` | UT&C's `Data_UEHM_site_ZH.m` with the parameters of the Singapore subzone (geometry, cover fractions, LAI, surface and soil properties) |
+| `+data_functions/UEHMForcingData_SG*.m` | forcing function written for this workflow; it follows the interface of UT&C's `UEHMForcingData_ZH.m` and reads the hourly AH series |
+| `Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.m` | driver script of the NUS example |
+| `+data_functions/ViewFactor_SG_*.mat`, `+data_functions/forcing_SG_*.mat` | view-factor cache and forcing data of the NUS example |
+
+All rights in the UT&C code remain with its authors. If you use this workflow,
+please cite the UT&C papers above.
+
 ## Inputs that are not in this repository
 
 The steps read project data from folders next to `pipeline/` (see
@@ -159,3 +194,10 @@ Step4_validate.run()                                  # station comparison
 Meili, N., et al. (2020). An urban ecohydrological model to quantify the effect
 of vegetation on urban climate and hydrology (UT&C v1.0). *Geoscientific Model
 Development*, 13, 335-362. https://doi.org/10.5194/gmd-13-335-2020
+
+## License
+
+The code written for this workflow (`pipeline/`, `examples/` and the workflow
+files listed under "UT&C model source") is released under the MIT License, see
+[`LICENSE`](LICENSE). The UT&C source code in `UTC_Model/` is third-party code
+and is not covered by that license.
