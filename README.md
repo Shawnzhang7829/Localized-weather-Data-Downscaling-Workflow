@@ -219,6 +219,8 @@ UT&C code remain with its authors.
 ## How to cite
 
 Zhang, S., & Ang, Y. Q. (2026). Localized Weather Data Downscaling Workflow
-(v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.XXXXXXX
+(v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25036131
 
-The citation metadata are in [`CITATION.cff`](CITATION.cff).
+This DOI identifies version 1.0.0; https://doi.org/10.5281/zenodo.25036130
+always resolves to the latest version. The citation metadata are in
+[`CITATION.cff`](CITATION.cff).

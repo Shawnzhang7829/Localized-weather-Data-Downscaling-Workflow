@@ -36,11 +36,18 @@ matlab_bridge/
 Module/
 Forcing_epw/
 
-# Large E+ / MATLAB intermediate outputs (regenerable)
-UTC_Model/CalculationSG_*.mat
-UTC_Model/eplusout.*
+# Large E+ intermediate outputs (regenerable)
 eplus_runs/
 
-# Keep forcing/view-factor sample mats shipped for the NUS example
-!UTC_Model/+data_functions/ViewFactor_SG_*.mat
-!UTC_Model/+data_functions/forcing_SG_*.mat
+# UT&C source code is obtained from its authors (README, "Third-party code: UT&C")
+# and is not tracked, nor are the files Step 3 derives from it or MATLAB outputs.
+# Only the NUS example files written by this workflow are kept.
+UTC_Model/*
+!UTC_Model/README.md
+!UTC_Model/Run_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.m
+!UTC_Model/+data_functions/
+UTC_Model/+data_functions/*
+!UTC_Model/+data_functions/UEHMForcingData_SG.m
+!UTC_Model/+data_functions/UEHMForcingData_SG_NATIONAL_UNIVERSITY_OF_S_PORE.m
+!UTC_Model/+data_functions/ViewFactor_SG_NATIONAL_UNIVERSITY_OF_S_PORE.mat
+!UTC_Model/+data_functions/forcing_SG_NATIONAL_UNIVERSITY_OF_S_PORE_y2040_ssp126.mat
